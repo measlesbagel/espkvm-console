@@ -6,7 +6,7 @@
 import { computed, ref } from "vue";
 import { t } from "../i18n";
 import { noteSignedOut, type Capability } from "../state/device";
-import { callbackPath, loadOidc, saveOidc, startOidc, type OidcConfig } from "../state/oidc";
+import { callbackPath, loadOidc, mcpResourcePath, saveOidc, startOidc, type OidcConfig } from "../state/oidc";
 import { toast } from "../state/toasts";
 
 const props = defineProps<{ cap: Capability; oidcSession: boolean }>();
@@ -14,6 +14,7 @@ const props = defineProps<{ cap: Capability; oidcSession: boolean }>();
 function defaults(): OidcConfig {
   return {
     enabled: false,
+    mcp: false,
     label: "Pocket ID",
     issuer: "",
     clientId: "",
@@ -34,7 +35,7 @@ const sameOrigin = computed(() => draft.value.origin === location.origin);
 const valid = computed(() => {
   const d = draft.value;
   return d.label && d.clientId && d.issuer.startsWith("https://") && d.origin.startsWith("https://")
-    && d.ownerGroup !== d.viewerGroup;
+    && d.ownerGroup !== d.viewerGroup && (!d.mcp || d.clientId !== d.origin + mcpResourcePath);
 });
 
 async function load() {
@@ -43,7 +44,7 @@ async function load() {
     const data = await loadOidc();
     clockReady.value = data.clockReady;
     saved.value = data.config;
-    if (data.config) draft.value = { ...data.config };
+    if (data.config) draft.value = { ...defaults(), ...data.config };
     loaded.value = true;
   } catch (err) {
     error.value = err instanceof Error ? err.message : String(err);
@@ -97,7 +98,7 @@ async function save(clear: boolean) {
   <details class="firmware fold">
     <summary>
       <h3>{{ t("Single sign-on (OpenID Connect)") }}</h3>
-      <span class="fold-status">{{ (loaded ? saved?.enabled : cap.active) ? t("On") : t("Off") }}</span>
+      <span class="fold-status">{{ (loaded ? (saved?.enabled || saved?.mcp) : cap.active) ? t("On") : t("Off") }}</span>
     </summary>
     <div v-if="!cap.available" class="fold-body">
       <p class="setting-note">{{ cap.reason ? t(cap.reason) : t("OpenID Connect requires HTTPS") }}</p>
@@ -154,6 +155,16 @@ async function save(clear: boolean) {
         <input v-model="draft.enabled" type="checkbox" />
         {{ t("Offer single sign-on") }}
       </label>
+      <label class="oidc-enable">
+        <input v-model="draft.mcp" type="checkbox" />
+        {{ t("Allow OAuth on MCP (/mcp)") }}
+      </label>
+      <template v-if="draft.mcp">
+        <p class="setting-note">
+          {{ t("Register this resource URL in your provider with scopes kvm:read, kvm:input and kvm:power. Agent REST API must also be on.") }}
+        </p>
+        <code class="setting-note mono token-shown">{{ draft.origin }}{{ mcpResourcePath }}</code>
+      </template>
       <p class="setting-note">
         {{ t("Saving ends all single sign-on sessions. Local sign-in stays available.") }}
       </p>

@@ -2477,6 +2477,8 @@
   "Waiting for NTP. Enable time synchronization in System, then try again.": "Чаканне NTP. У раздзеле «Сістэма» ўключыце сінхранізацыю часу і паспрабуйце яшчэ раз.",
   "Test in a new tab without saving or changing your session.": "Праверыць у новай укладцы без захавання налад і змены сеанса.",
   "Offer single sign-on": "Прапаноўваць адзіны ўваход",
+  "Allow OAuth on MCP (/mcp)": "Дазволіць OAuth для MCP (/mcp)",
+  "Register this resource URL in your provider with scopes kvm:read, kvm:input and kvm:power. Agent REST API must also be on.": "Зарэгіструйце гэты URL рэсурсу ў пастаўшчыка з абласцямі kvm:read, kvm:input і kvm:power. REST API для агентаў таксама павінен быць уключаны.",
   "Saving ends all single sign-on sessions. Local sign-in stays available.": "Захаванне завершыць усе сеансы адзінага ўваходу. Лакальны ўваход застанецца даступным.",
   "Local owner password": "Пароль лакальнага ўладальніка",
   "Check the local owner password.": "Праверце пароль лакальнага ўладальніка.",

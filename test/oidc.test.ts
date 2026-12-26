@@ -5,7 +5,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 
-import { callbackPath, loadOidc, loadOidcPreview, saveOidc, startOidc } from "../src/state/oidc";
+import { callbackPath, loadOidc, loadOidcPreview, mcpResourcePath, saveOidc, startOidc } from "../src/state/oidc";
 
 const config = {
   issuer: "https://id.example",
@@ -13,6 +13,7 @@ const config = {
   label: "SSO",
   clientId: "my-kvm",
   enabled: true,
+  mcp: true,
   ownerGroup: "owners",
   viewerGroup: "",
 };
@@ -41,6 +42,7 @@ test("test and save have separate payloads and the preview stays on the device",
     return Response.json({ url, config });
   });
   assert.equal(callbackPath, "/api/v1/auth/oidc/callback");
+  assert.equal(mcpResourcePath, "/mcp");
   assert.deepEqual((await loadOidc()).config, config);
   assert.equal(await startOidc(config), url);
   await loadOidcPreview();

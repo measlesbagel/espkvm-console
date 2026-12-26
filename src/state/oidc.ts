@@ -7,6 +7,7 @@ import { t } from "../i18n";
 
 export interface OidcConfig {
   enabled: boolean;
+  mcp: boolean;
   label: string;
   issuer: string;
   clientId: string;
@@ -24,6 +25,7 @@ export interface OidcPreview {
 
 const path = "/api/v1/auth/oidc";
 export const callbackPath = path + "/callback";
+export const mcpResourcePath = "/mcp";
 
 async function request<T>(suffix: string, method: string, body?: unknown): Promise<T> {
   const res = await fetch(path + suffix, {

@@ -2477,6 +2477,8 @@
   "Waiting for NTP. Enable time synchronization in System, then try again.": "Laukiama NTP. Skiltyje „Sistema“ įjunkite laiko sinchronizavimą ir bandykite dar kartą.",
   "Test in a new tab without saving or changing your session.": "Išbandykite naujoje kortelėje neįrašydami nustatymų ir nekeisdami seanso.",
   "Offer single sign-on": "Siūlyti bendrąjį prisijungimą",
+  "Allow OAuth on MCP (/mcp)": "Leisti OAuth MCP galiniame taške (/mcp)",
+  "Register this resource URL in your provider with scopes kvm:read, kvm:input and kvm:power. Agent REST API must also be on.": "Užregistruokite šį ištekliaus URL pas teikėją su aprėptimis kvm:read, kvm:input ir kvm:power. Agentų REST API taip pat turi būti įjungtas.",
   "Saving ends all single sign-on sessions. Local sign-in stays available.": "Įrašius nustatymus bus baigti visi bendrojo prisijungimo seansai. Vietinis prisijungimas liks pasiekiamas.",
   "Local owner password": "Vietinio savininko slaptažodis",
   "Check the local owner password.": "Patikrinkite vietinio savininko slaptažodį.",
