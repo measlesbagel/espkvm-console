@@ -15,6 +15,9 @@ export interface SessionState {
   /** Logged in with the default password; nothing else may proceed. */
   mustChange: boolean;
   user: string;
+  /** The device offers this provider only on its registered HTTPS origin. */
+  oidc?: string | null;
+  oidcSession?: boolean;
   /** A viewing token exists. What it is, the device will not say twice. */
   viewToken?: boolean;
   /** Two-factor sign-in is on: a code from an authenticator app follows the password. */

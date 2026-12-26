@@ -5,6 +5,7 @@ import "./ui/base.css";
 import "./ui/layout.css";
 import "./ui/components.css";
 import App from "./App.vue";
+import OidcResult from "./components/OidcResult.vue";
 import { editorFromLink, followsDevice, languageToOffer, loadDeviceLanguage, takeLanguageLink } from "./i18n";
 import { toast } from "./state/toasts";
 
@@ -21,6 +22,11 @@ async function boot() {
     await Promise.race([loadDeviceLanguage(), new Promise((r) => setTimeout(r, 1500))]);
   } else {
     void loadDeviceLanguage();
+  }
+  /* A test opens a second tab. Never start a second control session there. */
+  if (location.hash === "#oidc-test" || location.hash === "#oidc-test-error") {
+    createApp(OidcResult).mount("#app");
+    return;
   }
   /* A link from the site's translations page: a language, and the editor. */
   const edit = await takeLanguageLink().catch(() => null);

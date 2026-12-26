@@ -68,6 +68,7 @@ import LanguagePicker from "./LanguagePicker.vue";
 import TailscaleStatus from "./TailscaleStatus.vue";
 import WgImport from "./WgImport.vue";
 import ViewerAccount from "./ViewerAccount.vue";
+import OidcSettings from "./OidcSettings.vue";
 import ScreenLayout from "./ScreenLayout.vue";
 import ProfileBar from "./ProfileBar.vue";
 import {
@@ -150,11 +151,13 @@ const tokenExists = ref(false);
    nothing to sign out of, so the button stays away. */
 const sessionUser = ref("");
 const signedIn = ref(false);
+const oidcSession = ref(false);
 void loadSession()
   .then((s) => {
     tokenExists.value = Boolean(s.viewToken);
     sessionUser.value = s.user;
     signedIn.value = s.required && s.authenticated;
+    oidcSession.value = !!s.oidcSession;
   })
   .catch(() => {
     /* the panel still works; the button simply offers to make one */
@@ -2038,6 +2041,11 @@ async function doRevertCert() {
         </details>
 
         <TwoFactor v-if="currentSection === 'security'" />
+        <OidcSettings
+          v-if="currentSection === 'security' && signedIn && props.caps.oidc"
+          :cap="props.caps.oidc"
+          :oidc-session="oidcSession"
+        />
 
         <details v-if="currentSection === 'security'" class="firmware fold">
           <summary><h3>{{ t("Viewing token") }}</h3><span class="fold-status">{{ tokenExists ? t("One exists") : t("None") }}</span></summary>

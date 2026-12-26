@@ -2378,7 +2378,7 @@ async function startConsole() {
   document.addEventListener("fullscreenchange", onFullscreenChange);
 }
 
-/* Any 401 means the session is gone (a reboot wipes them all). Ask the device
+/* Any 401 can mean the session is gone. Ask the device
    until it answers: one failed question used to stop the polling and leave a
    console whose buttons all failed, with no sign-in form. */
 let signedOutId = 0;
@@ -2902,6 +2902,7 @@ const LED_BITS: Array<[number, string]> = [
   <LoginView
     v-else-if="locked || mustChange"
     :user="session?.user ?? 'admin'"
+    :oidc="session?.oidc"
     :must-change="mustChange"
     :setup-network="session?.setupNetwork ?? null"
     @authenticated="onAuthenticated"

@@ -11,6 +11,7 @@
 import { computed, ref } from "vue";
 
 import { changePassword, login, NeedCode, type SetupNetworkKind } from "../state/auth";
+import { startOidc } from "../state/oidc";
 import { peekRestart } from "../state/restart";
 import Icon from "./Icon.vue";
 import { t } from "../i18n";
@@ -18,6 +19,7 @@ import { t } from "../i18n";
 const props = defineProps<{
   user: string;
   mustChange: boolean;
+  oidc?: string | null;
   setupNetwork?: SetupNetworkKind[] | null;
 }>();
 const emit = defineEmits<{ authenticated: []; changed: [] }>();
@@ -31,6 +33,24 @@ const error = ref<string | null>(null);
 /* Two-factor: the password was right, the app's code comes next. */
 const needCode = ref(false);
 const code = ref("");
+
+if (location.hash === "#oidc-error" || location.hash === "#oidc-denied") {
+  error.value = location.hash === "#oidc-denied"
+    ? t("None of your groups has access to this device.")
+    : t("Single sign-on failed or expired. Try again or use a local account.");
+  history.replaceState(null, "", location.pathname + location.search);
+}
+
+async function singleSignOn() {
+  busy.value = true;
+  error.value = null;
+  try {
+    location.replace(await startOidc());
+  } catch (err) {
+    error.value = err instanceof Error ? err.message : String(err);
+    busy.value = false;
+  }
+}
 
 /*
  * Why the sign-in page is showing at all.
@@ -396,7 +416,7 @@ async function submitChange() {
         </fieldset>
       </template>
 
-      <p v-if="error" class="login-error">
+      <p v-if="error" class="login-error" role="alert">
         <Icon name="warning" :size="16" />
         {{ t(error) }}
       </p>
@@ -407,6 +427,15 @@ async function submitChange() {
         :disabled="busy || (mustChange && (tooShort || mismatch || !nextPassword || !!netProblem))"
       >
         {{ busy ? t("Working...") : mustChange ? t("Set password") : t("Sign in") }}
+      </button>
+      <button
+        v-if="oidc && !mustChange && !needCode"
+        type="button"
+        class="btn oidc-login"
+        :disabled="busy"
+        @click="singleSignOn"
+      >
+        {{ t("Sign in with {provider}", { provider: oidc }) }}
       </button>
 
       <p v-if="mustChange" class="muted login-foot">

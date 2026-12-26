@@ -886,11 +886,10 @@ export interface ToolsMachine {
  * machine), no_desktop, locked, bad_params, failed.
  */
 export class ToolsError extends Error {
-  constructor(
-    message: string,
-    readonly code: string,
-  ) {
+  readonly code: string;
+  constructor(message: string, code: string) {
     super(message);
+    this.code = code;
   }
 }
 
