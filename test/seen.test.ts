@@ -24,6 +24,13 @@ test("the chip revision goes as major.minor", () => {
   assert.equal(old, `${SEEN_URL}?id=${ID}&board=p4-eth&ver=v.0.76.0&rev=0.1`);
 });
 
+test("how the version got there goes as via, an odd value not at all", () => {
+  const m = "https://fw.espkvm.io/firmware/funcev/manifest.json";
+  assert.equal(seenUrl(m, ID, "funcev", "v.1.0.0", 302, "usb"), `${SEEN_URL}?id=${ID}&board=funcev&ver=v.1.0.0&rev=3.2&via=usb`);
+  assert.equal(seenUrl(m, ID, "funcev", "v.1.0.0", 302, ""), `${SEEN_URL}?id=${ID}&board=funcev&ver=v.1.0.0&rev=3.2`);
+  assert.equal(seenUrl(m, ID, "funcev", "v.1.0.0", 302, "a&b=c"), `${SEEN_URL}?id=${ID}&board=funcev&ver=v.1.0.0&rev=3.2`);
+});
+
 test("a new version is reported the same day, the same one is not", () => {
   const day = new Date("2026-11-22T10:00:00Z");
   const before = seenMark(`${SEEN_URL}?id=${ID}&board=funcev&ver=v.0.89.0`, day);

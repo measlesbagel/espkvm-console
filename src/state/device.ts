@@ -46,6 +46,9 @@ export interface Setting {
   reboot?: boolean;
   /** Write-only secret (e.g. a VPN key): never read back, submitted only when set. */
   secret?: boolean;
+  /** Part of the sign-in (the username): changes only with the current password,
+      under Security, Username and password. Not drawn with the other settings. */
+  credential?: boolean;
   /** A string of printable ASCII only (0x20-0x7e), e.g. the VNC password. */
   ascii?: boolean;
   /** A string of several lines: drawn as a text box. */
@@ -275,6 +278,8 @@ export interface SystemInfo {
   installId?: string;
   /** The P4's silicon revision, major * 100 + minor (301 = v3.1). Sent with installId. */
   chipRev?: number;
+  /** How this version got onto the device (kvm_install_via.h): url, upload, slot, usb, flash, rollback, "" unknown. Sent with installId. */
+  installVia?: string;
   /** The gamepad the USB device carries (Settings -> Input -> Gamepad, from boot): "" none. */
   usbPad?: "" | "switch" | "xinput" | "xbox";
   /** ESP-KVM Tools: the USB serial port is up in tools mode, and the program said hello on it. */
@@ -395,7 +400,7 @@ export type Values = Record<string, number | string | boolean>;
 
 const SETTINGS_URL = "/api/v1/settings";
 const SCHEMA_URL = "/api/v1/settings/schema";
-const CAPS_URL = "/api/capabilities";
+const CAPS_URL = "/api/v1/capabilities";
 const VIDEO_URL = "/api/v1/video/status";
 
 /**
@@ -1242,13 +1247,15 @@ export function uploadFirmware(
   trial: number,
   onProgress?: (fraction: number) => void,
   onSent?: () => void,
+  signed = false,
 ): Promise<UpdateOutcome> {
   /* XMLHttpRequest, not fetch, for the upload progress: writing a firmware image
      takes seconds and the operator needs to see it move, not wonder if it hung. */
   return new Promise((resolve, reject) => {
     let sent = false;
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", trial ? `/api/v1/system/update?trial=${trial}` : "/api/v1/system/update");
+    const query = [trial ? `trial=${trial}` : "", signed ? "signed=1" : ""].filter(Boolean).join("&");
+    xhr.open("POST", query ? `/api/v1/system/update?${query}` : "/api/v1/system/update");
     xhr.setRequestHeader("Content-Type", "application/octet-stream");
     xhr.setRequestHeader("X-ESP-KVM", "1");
     xhr.upload.onprogress = (e) => {
@@ -1463,6 +1470,9 @@ export interface FirmwareRelease {
   /** The board the image is for, and what the project asks its owners (report.ts). */
   board?: string;
   ask?: string;
+  /** The release's signed checksum list and its minisign signature, resolved. */
+  sums?: string;
+  minisig?: string;
 }
 
 export async function fetchRelease(manifestUrl: string): Promise<FirmwareRelease> {
@@ -1476,6 +1486,8 @@ export async function fetchRelease(manifestUrl: string): Promise<FirmwareRelease
     notes?: string;
     board?: string;
     ask?: string;
+    sums?: string;
+    minisig?: string;
   };
   if (!body.version || !body.file) throw new Error(t("the update manifest is missing a version"));
   return {
@@ -1486,7 +1498,36 @@ export async function fetchRelease(manifestUrl: string): Promise<FirmwareRelease
     notes: webLink(body.notes),
     board: body.board,
     ask: body.ask,
+    sums: body.sums ? webLink(new URL(body.sums, manifestUrl).href) : undefined,
+    minisig: body.minisig ? webLink(new URL(body.minisig, manifestUrl).href) : undefined,
   };
+}
+
+/**
+ * Hand the device the release's signed checksum list before the image.
+ *
+ * The device checks the signature with the key built into its firmware, and the
+ * upload that follows with `signed` must match the list. A release without a
+ * signature is refused here: the manifest is not trusted to say it needs none.
+ */
+export async function sendReleaseSignature(release: FirmwareRelease): Promise<void> {
+  if (!release.sums || !release.minisig) throw new Error(t("this release has no signature"));
+  const get = async (url: string) => {
+    const res = await fetch(url, { cache: "no-store" });
+    if (!res.ok) throw new Error(t("this release has no signature"));
+    return await res.text();
+  };
+  const [sums, minisig] = await Promise.all([get(release.sums), get(release.minisig)]);
+  const res = await fetch("/api/v1/system/update/signature", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-ESP-KVM": "1" },
+    body: JSON.stringify({ version: release.version, sums, minisig }),
+  });
+  if (res.status === 401) throw new Unauthorized();
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(body.error ? t(body.error) : t("the device answered {status}", { status: res.status }));
+  }
 }
 
 /** @p url when it is an http(s) link; a manifest is not trusted to give anything else. */

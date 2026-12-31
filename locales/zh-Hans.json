@@ -2391,5 +2391,12 @@
   "The tunnel address is not valid": "隧道地址无效",
   "The preshared key is not valid": "预共享密钥无效",
   "The tunnel did not start": "隧道未能启动",
-  "Out of memory": "内存不足"
+  "Out of memory": "内存不足",
+  "Username and password": "用户名和密码",
+  "Change the console sign-in": "更改控制台登录",
+  "Both change only with the current password, and a change signs out every open console. Leave the new password empty to keep it.": "两者都只能凭当前密码更改，更改后所有打开的控制台都会退出登录。新密码留空即保持原密码。",
+  "Change": "更改",
+  "The username in the file differs. It changes only with the current password: Security, Username and password.": "文件中的用户名不同。用户名只能凭当前密码更改：安全，用户名和密码。",
+  "this release has no signature": "此版本没有签名",
+  "The browser asks the address below whether a newer build exists and offers to install it. With the project's own address it also tells check.espkvm.io, once a day and again after an update, this device's random id, its board, its version, how that version was installed (from the console or over USB) and the chip revision, so the author can count the devices in use. The counts also go on to Google Analytics, under a hash of the id, never the id or your address. The id is not taken from the hardware; erasing the flash makes a new one. The device itself asks only when New firmware is ticked for a channel under Notifications: once a day, and it sends nothing about itself when it does.": "浏览器会向下面的地址查询是否有更新的版本，并提供安装。使用项目自己的地址时，它还会每天一次、以及每次更新后，把本设备的随机 ID、板型、版本、该版本的安装方式（从控制台或通过 USB）和芯片版本发送给 check.espkvm.io，以便作者统计在用的设备数量。统计数据也会以 ID 的哈希值发送到 Google Analytics，从不发送 ID 本身或你的地址。ID 不取自硬件，擦除闪存会生成新的 ID。设备本身只在“通知”中某个渠道勾选了“新固件”时才会查询：每天一次，且不发送任何关于自身的信息。"
 }

@@ -160,6 +160,8 @@ export interface ImportPlan {
   same: string[];
   /** Secrets this device has, which no file can carry. */
   secrets: string[];
+  /** Sign-in values that differ from this device's: they change only with the password. */
+  credential: string[];
   /** The file came off another board, so pin settings may not fit. */
   otherBoard: boolean;
   /** What this device calls itself, for the mismatch line. */
@@ -183,6 +185,7 @@ export function planImport(
     unknown: [],
     same: [],
     secrets: schema.filter((s) => s.secret).map((s) => s.key),
+    credential: [],
     otherBoard: Boolean(file.board && opts.board && file.board !== opts.board),
     board: opts.board,
     profiles: [],
@@ -211,6 +214,10 @@ export function planImport(
     }
     if (current[key] === value) {
       plan.same.push(key);
+      continue;
+    }
+    if (setting.credential) {
+      plan.credential.push(key);
       continue;
     }
     plan.apply[key] = value;
@@ -246,6 +253,11 @@ export function describePlan(plan: ImportPlan, applied: boolean): string[] {
   }
   if (plan.unknown.length) {
     lines.push(t("Not settings this firmware has: {list}.", { list: plan.unknown.join(", ") }));
+  }
+  if (plan.credential.length) {
+    lines.push(
+      t("The username in the file differs. It changes only with the current password: Security, Username and password."),
+    );
   }
   if (plan.secrets.length) {
     lines.push(

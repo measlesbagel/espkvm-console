@@ -168,15 +168,23 @@ export async function logout(): Promise<void> {
 }
 
 /**
- * Changing the password ends every session, including this one.
+ * Changing the password or the username ends every session, including this one.
+ * @param next the new password, or "" to keep it (only with @p user)
+ * @param user a new username, which changes only here (#121)
  * @returns true when the device restarts (the first password, set over the setup hotspot)
  */
 export async function changePassword(
   current: string,
   next: string,
   setup?: SetupNetwork,
+  user?: string,
 ): Promise<boolean> {
-  const body = await postJson("/api/v1/auth/password", { current, next, ...setup });
+  const body = await postJson("/api/v1/auth/password", {
+    current,
+    ...(next ? { next } : {}),
+    ...(user !== undefined ? { user } : {}),
+    ...setup,
+  });
   return body.restart === true;
 }
 

@@ -508,13 +508,15 @@ const busy = ref(false);
 /* "Changed" is a section of its own: everything that differs from the factory
    value, from every section. A hidden setting shows here too - it differs,
    and this is where one looks for what differs. */
+/* The username is drawn with the password, not here: it changes only with
+   the current password (#121). */
 const changedRows = computed(() =>
-  props.schema.filter((s) => s.section !== "storage_hidden" && isChanged(s)),
+  props.schema.filter((s) => s.section !== "storage_hidden" && !s.credential && isChanged(s)),
 );
 const rows = computed(() =>
   currentSection.value === "changed"
     ? changedRows.value
-    : props.schema.filter((s) => s.section === currentSection.value),
+    : props.schema.filter((s) => s.section === currentSection.value && !s.credential),
 );
 
 /* Searching: a box at the top of the section list. On a phone the list is a
@@ -974,6 +976,18 @@ const currentPassword = ref("");
 const newPassword = ref("");
 const repeatPassword = ref("");
 const changingPassword = ref(false);
+/* The username changes here too, with the current password (#121). */
+const userNow = computed(() => String(props.values.sec_user ?? ""));
+const newUser = ref<string | null>(null);
+const userField = computed({
+  get: () => newUser.value ?? userNow.value,
+  set: (v: string) => {
+    newUser.value = v;
+  },
+});
+const userChanged = computed(
+  () => newUser.value !== null && newUser.value.trim() !== "" && newUser.value !== userNow.value,
+);
 
 const passwordTooShort = computed(
   () => newPassword.value.length > 0 && newPassword.value.length < 8,
@@ -983,13 +997,20 @@ const passwordMismatch = computed(
 );
 
 async function submitPassword() {
-  if (passwordTooShort.value || passwordMismatch.value || !newPassword.value) return;
+  if (passwordTooShort.value || passwordMismatch.value) return;
+  if (!newPassword.value && !userChanged.value) return;
   changingPassword.value = true;
   try {
-    await changePassword(currentPassword.value, newPassword.value);
+    await changePassword(
+      currentPassword.value,
+      newPassword.value,
+      undefined,
+      userChanged.value ? newUser.value ?? undefined : undefined,
+    );
     currentPassword.value = "";
     newPassword.value = "";
     repeatPassword.value = "";
+    newUser.value = null;
     /* Every session ended, including this one - the console has to send the
      * operator back to the sign-in form rather than pretend otherwise. */
     emit("passwordChanged");
@@ -1991,12 +2012,28 @@ async function doRevertCert() {
         </div>
 
         <details v-if="currentSection === 'security'" class="firmware fold">
-        <summary><h3>{{ t("Password") }}</h3><span class="fold-status">{{ t("Change the console password") }}</span></summary>
+        <summary><h3>{{ t("Username and password") }}</h3><span class="fold-status">{{ t("Change the console sign-in") }}</span></summary>
         <form class="fold-body" @submit.prevent="submitPassword">
           <p class="setting-note">
             {{ t("Not listed above with the other settings: those can be read back, and a password that can be read back is not one.") }}
-            {{ t("Changing it signs out every open console.") }}
+            {{ t("Both change only with the current password, and a change signs out every open console. Leave the new password empty to keep it.") }}
           </p>
+          <label class="field">
+            <span>{{ t("Username") }}</span>
+            <input
+              v-model="userField"
+              type="text"
+              name="field-sec-user"
+              maxlength="31"
+              autocapitalize="off"
+              autocomplete="off"
+              data-1p-ignore
+              data-lpignore="true"
+              data-form-type="other"
+              readonly
+              @focus="($event.target as HTMLInputElement).readOnly = false"
+            />
+          </label>
           <label class="field">
             <span>{{ t("Current password") }}</span>
             <input
@@ -2034,10 +2071,11 @@ async function doRevertCert() {
               changingPassword ||
               passwordTooShort ||
               passwordMismatch ||
-              !newPassword
+              (!newPassword && !userChanged) ||
+              (!!newPassword && newPassword !== repeatPassword)
             "
           >
-            {{ changingPassword ? t("Changing...") : t("Change password") }}
+            {{ changingPassword ? t("Changing...") : t("Change") }}
           </button>
         </form>
         </details>

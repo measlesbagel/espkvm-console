@@ -1611,6 +1611,7 @@
   "GitHub answered {status}": "GitHub atsakė {status}",
   "the update manifest returned {status}": "atnaujinimų aprašas grąžino {status}",
   "the update manifest is missing a version": "atnaujinimų apraše nėra versijos",
+  "this release has no signature": "šis leidimas nepasirašytas",
   "downloading {version} returned {status}": "{version} atsisiuntimas grąžino {status}",
   "the download did not start ({status})": "atsisiuntimas neprasidėjo ({status})",
   "upload failed ({status})": "įkelti nepavyko ({status})",
@@ -2119,7 +2120,7 @@
   "Monitor serial number": "Monitoriaus serijos numeris",
   "A number up to 4294967295. Empty: 2290649088.": "Skaičius iki 4294967295. Tuščia: 2290649088.",
   "Offer firmware updates": "Siūlyti mikroprogramos atnaujinimus",
-  "The browser asks the address below whether a newer build exists and offers to install it. With the project's own address it also tells check.espkvm.io, once a day and again after an update, this device's random id, its board, its version and the chip revision, so the author can count the devices in use. The counts also go on to Google Analytics, under a hash of the id, never the id or your address. The id is not taken from the hardware; erasing the flash makes a new one. The device itself asks only when New firmware is ticked for a channel under Notifications: once a day, and it sends nothing about itself when it does.": "Naršyklė klausia žemiau nurodyto adreso, ar yra naujesnė versija, ir siūlo ją įdiegti. Kai naudojamas paties projekto adresas, ji taip pat kartą per dieną ir dar kartą po atnaujinimo praneša check.espkvm.io šio įrenginio atsitiktinį ID, plokštę, versiją ir lusto reviziją, kad autorius galėtų suskaičiuoti naudojamus įrenginius. Skaičiai taip pat perduodami Google Analytics su ID maiša, bet niekada ne pats ID ar jūsų adresas. ID nėra imamas iš aparatinės įrangos – ištrynus atmintinę sukuriamas naujas. Pats įrenginys klausia tik tada, kai skiltyje „Pranešimai“ kuriam nors kanalui pažymėta „Nauja mikroprograma“: kartą per dieną, ir tada apie save nieko nesiunčia.",
+  "The browser asks the address below whether a newer build exists and offers to install it. With the project's own address it also tells check.espkvm.io, once a day and again after an update, this device's random id, its board, its version, how that version was installed (from the console or over USB) and the chip revision, so the author can count the devices in use. The counts also go on to Google Analytics, under a hash of the id, never the id or your address. The id is not taken from the hardware; erasing the flash makes a new one. The device itself asks only when New firmware is ticked for a channel under Notifications: once a day, and it sends nothing about itself when it does.": "Naršyklė klausia žemiau nurodyto adreso, ar yra naujesnė versija, ir siūlo ją įdiegti. Kai naudojamas paties projekto adresas, ji taip pat kartą per dieną ir dar kartą po atnaujinimo praneša check.espkvm.io šio įrenginio atsitiktinį ID, plokštę, versiją, kaip ta versija buvo įdiegta (iš konsolės ar per USB) ir lusto reviziją, kad autorius galėtų suskaičiuoti naudojamus įrenginius. Skaičiai taip pat perduodami Google Analytics su ID maiša, bet niekada ne pats ID ar jūsų adresas. ID nėra imamas iš aparatinės įrangos – ištrynus atmintinę sukuriamas naujas. Pats įrenginys klausia tik tada, kai skiltyje „Pranešimai“ kuriam nors kanalui pažymėta „Nauja mikroprograma“: kartą per dieną, ir tada apie save nieko nesiunčia.",
   "Update manifest": "Atnaujinimų aprašas",
   "URL of a manifest.json describing the newest build. The project's own builds are published at the default address; point it at your fork, or at a file server inside your network, and it will use that instead. Whatever it points at is what gets written to the device, so point it somewhere you trust.": "manifest.json, aprašančio naujausią versiją, URL. Paties projekto versijos skelbiamos numatytuoju adresu. Nukreipkite jį į savo atšaką arba į failų serverį savo tinkle, ir bus naudojamas jis. Kas ten yra, tas ir įrašoma į įrenginį, todėl nurodykite vietą, kuria pasitikite.",
   "Let the device fetch releases itself": "Leisti įrenginiui pačiam atsisiųsti leidimus",
@@ -2447,5 +2448,11 @@
   "The tunnel did not start": "Tunelis nepasileido",
   "Out of memory": "Trūksta atminties",
   "This board's Wi-Fi chip is an {chip}, and this firmware is for the board with the other chip. Install the {image} image.": "Šios plokštės Wi-Fi lustas yra {chip}, o ši mikroprograma skirta plokštei su kitu lustu. Įdiekite {image} atvaizdą.",
-  "This board's Wi-Fi chip is an {chip}, and this firmware is for another chip. Install the image for this board.": "Šios plokštės Wi-Fi lustas yra {chip}, o ši mikroprograma skirta kitam lustui. Įdiekite šiai plokštei skirtą atvaizdą."
+  "This board's Wi-Fi chip is an {chip}, and this firmware is for another chip. Install the image for this board.": "Šios plokštės Wi-Fi lustas yra {chip}, o ši mikroprograma skirta kitam lustui. Įdiekite šiai plokštei skirtą atvaizdą.",
+  "Username and password": "Naudotojo vardas ir slaptažodis",
+  "Change the console sign-in": "Keisti prisijungimą prie konsolės",
+  "Both change only with the current password, and a change signs out every open console. Leave the new password empty to keep it.": "Abu keičiami tik su dabartiniu slaptažodžiu, o pakeitimas atjungia visas atidarytas konsoles. Palikite naują slaptažodį tuščią, kad jis liktų toks pat.",
+  "Change": "Keisti",
+  "The username in the file differs. It changes only with the current password: Security, Username and password.": "Naudotojo vardas faile kitoks. Jis keičiamas tik su dabartiniu slaptažodžiu: Sauga, Naudotojo vardas ir slaptažodis.",
+  "h": "val."
 }

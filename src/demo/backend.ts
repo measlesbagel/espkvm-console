@@ -457,7 +457,7 @@ function installStart(version: string, trial = 0): string | null {
       setTimeout(step, 350);
       return;
     }
-    Object.assign(install, { state: "done", percent: 100, message: "installed; restarting" });
+    Object.assign(install, { state: "done", percent: 100, message: "installed, signature checked; restarting" });
     setTimeout(() => {
       bootInto(version, installedVersion(), trial);
       Object.assign(install, { state: "idle", percent: 0, version: "", message: "" });
@@ -616,6 +616,8 @@ function fakeManifest(): Json {
     size: IMAGE_BYTES,
     released: new Date().toISOString().slice(0, 10),
     notes: "https://github.com/espkvm/espkvm/releases",
+    sums: "../sha256sums.txt",
+    minisig: "../sha256sums.txt.minisig",
   };
 }
 
@@ -663,8 +665,13 @@ async function route(
   if (method === "GET") {
     if (path.endsWith("/manifest.json")) return json(fakeManifest());
     if (path.endsWith(".bin")) return fakeImage();
+    /* The demo device takes any signature: there is no key to check it with. */
+    if (path.endsWith("/sha256sums.txt") || path.endsWith("/sha256sums.txt.minisig")) {
+      return new Response("demo\n", { headers: { "Content-Type": "text/plain" } });
+    }
     switch (path) {
       case "/api/capabilities":
+      case "/api/v1/capabilities":
         return json(capabilities);
       case "/api/v1/pins":
         return json(pins);
@@ -1043,6 +1050,8 @@ async function route(
         const err = installStart(String(version ?? ""), Number(trial ?? 0));
         return err ? json({ error: err }, 409) : json({ status: "started" }, 202);
       }
+      case "/api/v1/system/update/signature":
+        return json({ checked: true });
       case "/api/v1/system/update/keep":
         if (!trialLeft()) return json({ error: "no update is on trial" }, 409);
         sessionStorage.setItem(TRIAL_KEY, "0");

@@ -2,7 +2,9 @@
  * Counting the devices in use, with the operator's consent: when the update
  * check is on and asks the project's own address, the browser also tells
  * check.espkvm.io this device's random id (installId, made on the device, not
- * taken from the hardware), its board, its version and the chip revision - at
+ * taken from the hardware), its board, its version, the chip revision and how
+ * that version got onto the device (installVia: url, upload, slot, usb, flash,
+ * rollback; see kvm_install_via.h) - at
  * most once a day, and once more right after the device moves to another
  * version, so an update shows the same day.
  * The device itself still never reaches out. A failed report changes nothing.
@@ -20,6 +22,7 @@ export function seenUrl(
   board: string | undefined,
   version: string | undefined,
   chipRev?: number,
+  via?: string,
 ): string | null {
   let host = "";
   try {
@@ -30,6 +33,7 @@ export function seenUrl(
   if (!OWN_HOSTS.has(host) || !id || !/^[0-9a-f]{32}$/.test(id)) return null;
   const q = new URLSearchParams({ id, board: board ?? "", ver: version ?? "" });
   if (chipRev !== undefined) q.set("rev", `${Math.floor(chipRev / 100)}.${chipRev % 100}`);
+  if (via && /^[a-z]{1,9}$/.test(via)) q.set("via", via);
   return `${SEEN_URL}?${q}`;
 }
 

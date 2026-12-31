@@ -23,6 +23,7 @@ import {
   downloadFirmware,
   fetchRelease,
   listReleases,
+  sendReleaseSignature,
   installRelease as requestDeviceInstall,
   installStatus,
   type PublishedRelease,
@@ -286,7 +287,7 @@ watch(updateUrl, () => void checkForUpdate());
 watch([release, () => props.system?.installId], ([rel, id]) => {
   if (!rel) return;
   const s = props.system;
-  reportSeen(seenUrl(updateUrl.value, id, s?.boardId, s?.version, s?.chipRev), id);
+  reportSeen(seenUrl(updateUrl.value, id, s?.boardId, s?.version, s?.chipRev, s?.installVia), id);
 });
 
 /* The same check says whether the project waits for a word about this board. */
@@ -340,7 +341,7 @@ async function notAFirmwareImage(image: Blob): Promise<string | null> {
  * image and reboot, and the console has to find it again afterwards. So this
  * walks the phases and ends on a concrete answer: back on its feet, or not.
  */
-async function sendImage(image: Blob, label: string, version?: string) {
+async function sendImage(image: Blob, label: string, version?: string, signed = false) {
   phase.value = "uploading";
   firmwarePct.value = 0;
   unconfirmed.value = false;
@@ -375,6 +376,7 @@ async function sendImage(image: Blob, label: string, version?: string) {
           expectedMs: EXPECTED_WRITE_MS,
         });
       },
+      signed,
     );
   } catch (err) {
     endWatch();
@@ -417,11 +419,14 @@ async function installRelease() {
       firmwarePct.value = Math.round(f * 100);
       watchPct(firmwarePct.value);
     });
+    /* The release's signature goes first: the device checks it with its own
+       key and then holds the upload to it. */
+    await sendReleaseSignature(target);
   } catch (err) {
     endWatch();
     return fail(err instanceof Error ? err.message : String(err));
   }
-  await sendImage(image, target.version, target.version);
+  await sendImage(image, target.version, target.version, true);
 }
 
 async function onFirmwareChosen(e: Event) {

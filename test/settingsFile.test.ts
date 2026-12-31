@@ -162,3 +162,17 @@ test("a file that knew the row keeps what it says about it", () => {
   const plan = planImport(readFile(JSON.stringify(file)), maskSchema, { notify_tg_ev: 125, notify_push_ev: 125 });
   assert.equal(plan.apply.notify_tg_ev, 61); /* unticked on purpose */
 });
+
+test("a different username is named, not applied: it changes only with the password (#121)", () => {
+  const withUser = [
+    ...schema,
+    { key: "sec_user", type: "string", section: "security", label: "Username", credential: true },
+  ] as unknown as Setting[];
+  const file = buildFile({ ...values, sec_user: "owner" }, withUser, { board: "p4-eth" });
+  const plan = planImport(file, withUser, { ...values, sec_user: "admin" }, { board: "p4-eth" });
+  assert.equal(plan.apply.sec_user, undefined);
+  assert.deepEqual(plan.credential, ["sec_user"]);
+  const same = planImport(file, withUser, { ...values, sec_user: "owner" }, { board: "p4-eth" });
+  assert.deepEqual(same.credential, []);
+  assert.ok(same.same.includes("sec_user"));
+});
